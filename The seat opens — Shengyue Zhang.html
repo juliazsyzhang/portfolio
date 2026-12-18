@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The seat opens — Shengyue Zhang</title>
+<meta name="claude:search" content="An interactive portfolio case study about a course seat monitor, in a red, black and cream magazine style. You pick a course, simulate a drop and watch the alert happen.">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f0e9;--ink:#0f0e0d;--red:#b3070f;--on:#fff8ee;--line:#cfc8bd;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#141211;--ink:#f4f0e9;--red:#c4141c;--line:#3a3532;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.6 "Newsreader",Georgia,serif}
+.w{max-width:1040px;margin:0 auto;padding:0 20px}
+h1,h2,h3,button,.sans{font-family:"Inter Tight",system-ui,sans-serif}
+h1{font-size:clamp(3.2rem,11vw,8rem);line-height:.95;letter-spacing:-.04em;font-weight:700;margin:36px 0 18px}
+h2{font-size:clamp(2rem,5vw,3.4rem);line-height:1.02;letter-spacing:-.03em;font-weight:700;margin:0 0 20px}
+h3{margin:0 0 4px;font-size:1.15rem}
+header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 0;border-bottom:2px solid var(--ink);font-weight:700;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase}
+a{color:inherit}
+.lede{max-width:34ch;font-size:1.3rem}
+.stage{background:var(--red);color:var(--on);margin:36px 0 72px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:36px;padding-top:40px;padding-bottom:40px}
+button{font-weight:800;font-size:1rem;cursor:pointer;background:none;color:inherit;border:0}
+button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.c{display:flex;justify-content:space-between;align-items:center;width:100%;padding:16px 0;border-bottom:1px solid #fff6;text-align:left;font-size:1.3rem}
+.c[aria-pressed="true"]{background:var(--on);color:#0f0e0d;padding-left:14px;padding-right:14px}
+.num{font-size:clamp(9rem,28vw,17rem);font:700 clamp(9rem,28vw,17rem)/.9 "Inter Tight",sans-serif;text-align:center;letter-spacing:-.06em}
+.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.4)}}
+.steps{display:flex;gap:6px;margin:14px 0}
+.steps span{flex:1;border-top:6px solid #fff4;padding-top:6px;font:600 .9rem "Inter Tight",sans-serif;transition:border-color .25s}
+.steps span.on{border-color:var(--on)}
+#drop{background:#0f0e0d;color:#fff8ee;padding:16px 22px;width:100%}
+#msg{min-height:3.2em;margin:12px 0 0}
+section{margin-bottom:80px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:40px;align-items:start}
+.q{border-left:6px solid var(--red);padding-left:18px;font-size:1.6rem;line-height:1.35;margin:0}
+.tabs{display:flex;flex-wrap:wrap;border-bottom:2px solid var(--ink)}
+.tabs button{padding:12px 18px 12px 0;margin-right:12px}
+.tabs button[aria-selected="true"]{color:var(--red);box-shadow:inset 0 -5px var(--red)}
+#panel{min-height:9em;max-width:62ch;padding-top:12px}
+.fit div{border-top:1px solid var(--line);padding:18px 0}
+footer{background:#0f0e0d;color:#f4f0e9;padding:48px 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="w">
+<header class="sans"><span>Shengyue Zhang</span><span>Portfolio: one project, in depth</span></header>
+<h1>One seat opens.<br>I want to know.</h1>
+<p class="lede">Standby is a course seat monitor for Duke Kunshan, which tools like Coursicle and SeatWatch don’t support. I built its front end and back end.</p>
+</div>
+<div class="stage"><div class="w grid">
+<div>
+<h3>Pick a course to watch</h3>
+<div id="list"></div>
+<p><small>A simulation with made-up courses.</small></p><p><a class="sans" style="font-weight:700" href="https://claude.ai/artifact/XvPM1Hh9zgajvRffr7nzfd">Open the Standby prototype (demo data) →</a></p>
+</div>
+<div>
+<div class="num" id="num" aria-label="Open seats">0</div>
+<div class="steps"><span>Check seats</span><span>Compare</span><span>Alert me</span></div>
+<button id="drop">Someone drops the class</button>
+<p id="msg" aria-live="polite"></p>
+</div>
+</div></div>
+<main class="w">
+<section class="two">
+<h2>It started with a course I didn’t get.</h2>
+<p class="q">Refreshing a course page by hand means the seat can open and close while you are not looking.</p>
+</section>
+<section>
+<h2>Choices I made</h2>
+<div class="tabs" role="tablist"></div>
+<div id="panel" role="tabpanel"></div>
+</section>
+<section class="two fit">
+<h2>Why this fits an AI product manager fellow</h2>
+<div>
+<div><h3>Find the operational need</h3>I started from a problem I had myself, then checked what existing tools missed.</div>
+<div><h3>Build a working solution</h3>I built both sides of a prototype that runs today on my computer.</div>
+<div><h3>Explain it to others</h3>I have hosted university information sessions in English and run live Q&amp;A.</div>
+</div>
+</section>
+</main>
+<footer><div class="w"><h2>Let’s talk.</h2><a href="mailto:sz390@duke.edu">sz390@duke.edu</a></div></footer>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const names=['Course A, Section 001','Course B, Section 002','Course C, Section 001'],seats=[0,0,0];
+let cur=0,busy=false;
+const msg=$('#msg'),num=$('#num'),btn=$('#drop');
+function draw(){
+ $('#list').innerHTML=names.map((n,i)=>`<button class="c" data-i="${i}" aria-pressed="${i===cur}"><span>${n}</span><span>${seats[i]?'Open':'Full'}</span></button>`).join('');
+ $$('.c').forEach(b=>b.onclick=()=>{if(busy)return;cur=+b.dataset.i;draw();reset()});
+ num.textContent=seats[cur];
+}
+function reset(){$$('.steps span').forEach(s=>s.classList.toggle('on',false));btn.textContent=seats[cur]?'Fill the seat again':'Someone drops the class';msg.textContent=seats[cur]?'A seat is open. Go register.':'Full. The monitor is watching.'}
+btn.onclick=()=>{
+ if(busy)return;
+ if(seats[cur]){seats[cur]=0;draw();return reset()}
+ busy=true;msg.textContent='A student just dropped…';
+ const s=$$('.steps span');
+ s.forEach((e,i)=>setTimeout(()=>{
+  e.classList.add('on');
+  if(i===1){seats[cur]=1;draw();num.classList.remove('pop');void num.offsetWidth;num.classList.add('pop')}
+  if(i===2){busy=false;msg.textContent='Alert: a seat opened in '+names[cur]+'.';btn.textContent='Fill the seat again'}
+ },600*(i+1)));
+};
+const T=[['Alerts that mean something','A strong alert fires only when every part a course needs has an open seat and the waitlist is empty. A weak alert just says the queue is moving. I wanted alerts rare enough to trust.'],['Lecture and lab together','Many courses need a lecture plus a lab or recitation. Standby checks the parts together, and I can mark a part as already taken so it stops waiting for it.'],['Check frequency','I can choose how often it checks, and it slows down at night.'],['DKU only','Coursicle and SeatWatch offer similar features but don’t support DKU. I chose to serve that gap, starting with my own registration.'],
+['Local first','The tool runs only on my own computer for now. I use it myself and plan to approach school IT once it is mature.'],
+['Next: user testing','It isn’t very easy to use yet, because it only runs locally. My next step is to test it with users and learn where they get stuck.']];
+$('.tabs').innerHTML=T.map((t,i)=>`<button role="tab" data-t="${i}">${t[0]}</button>`).join('');
+function tab(i){$$('[data-t]').forEach(b=>b.setAttribute('aria-selected',+b.dataset.t===i));$('#panel').innerHTML='<p>'+T[i][1]+'</p>'}
+$$('[data-t]').forEach(b=>b.onclick=()=>tab(+b.dataset.t));
+draw();reset();tab(0);
+</script>
+</body>
+</html>

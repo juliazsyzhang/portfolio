@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shengyue Zhang — Resume</title>
+<meta name="claude:search" content="An interactive one-page student resume for an AI product manager role. It has a small course seat monitor demo, buttons that highlight experience by skill, and three color styles.">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f0e9;--paper:#f4f0e9;--ink:#0f0e0d;--mute:#5a534b;--accent:#b3070f;--soft:#ebe5da;--line:#cfc8bd;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#141211;--paper:#141211;--ink:#f4f0e9;--mute:#b5ada3;--accent:#c4141c;--soft:#211e1c;--line:#3a3532;color-scheme:dark}}
+h1{border-bottom:8px solid var(--accent);padding-bottom:10px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Newsreader",Georgia,serif}
+main{max-width:860px;margin:0 auto;padding:16px}
+.sheet{background:var(--paper);border-radius:0;padding:clamp(20px,5vw,52px)}
+h1,h2,h3{font-family:"Inter Tight",system-ui,sans-serif;margin:0;line-height:1.1}
+h1{font-size:clamp(2.3rem,8vw,4rem);font-weight:700;letter-spacing:-.035em}
+h2{font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:34px 0 12px;padding-top:10px;border-top:2px solid var(--ink)}
+h3{font-size:1.02rem;margin-top:16px}
+p{margin:8px 0}ul{margin:6px 0;padding-left:18px}
+a{color:var(--accent)}small,.mute{color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-bottom:12px}
+button{font:700 .9rem "Inter Tight",sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:99px;padding:6px 14px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff8ee}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.demo{background:var(--accent);color:#fff8ee;padding:16px;margin:12px 0}.demo small{color:#fff8ee}.demo .row{border-color:#fff6}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.seats{font:700 1.5rem "Inter Tight",sans-serif}
+.open{background:#fff8ee;color:#0f0e0d;padding-left:10px;padding-right:10px}.open small,.open .seats{color:#0f0e0d}
+#msg{min-height:1.6em;font-weight:600}
+li,p{transition:opacity .2s}
+.dim [data-k]{opacity:.28}.dim [data-k].hit{opacity:1}
+@media print{.bar,.demo,.lens{display:none}body{background:#fff}main{padding:0;max-width:none}.sheet{padding:0}.dim [data-k]{opacity:1}:root{--paper:#fff;--ink:#000;--mute:#444;--accent:#8f060c;--line:#ccc}body{font-size:11.5px}h1{font-size:2.2rem}h2{margin:14px 0 4px}h3{margin-top:8px}}
+</style>
+</head>
+<body>
+<main>
+<div class="sheet">
+<h1>Shengyue Zhang</h1>
+<p><a href="https://claude.ai/artifact/Ucphx8DHefX642J8FjSuNZ">Portfolio</a> · <a href="https://claude.ai/artifact/XvPM1Hh9zgajvRffr7nzfd">Standby prototype</a></p>
+<p class="mute">Kunshan / Shanghai, China<br><a href="mailto:sz390@duke.edu">sz390@duke.edu</a>, 186 1650 2241</p>
+<p>First-year undergraduate at Duke Kunshan University who turned a campus pain point into a working course seat monitor, with hands-on AI experience through the DKU AI Club and an AI data-quality internship. Fluent in English (IELTS 7.0) and experienced in hosting university events. Applying for Leadership Programs Fellow, AI Product Manager.</p>
+
+<div class="bar lens" style="justify-content:flex-start;margin-top:18px" aria-label="Highlight by skill">
+<button data-f="build">Building</button><button data-f="ai">AI</button><button data-f="talk">Communication</button>
+</div>
+
+<div id="body">
+<h2>Featured project: Standby, DKU course seat monitor</h2>
+<ul>
+<li data-k="build">Saw that seat trackers such as Coursicle and SeatWatch don’t support DKU, and built a course-selection tool that monitors seat availability.</li>
+<li data-k="build">Built both the front end and the back end.</li>
+<li data-k="build">Designed alerts around real decisions: a strong alert only when all needed parts have seats and the waitlist is empty, with adjustable check frequency.</li>
+<li data-k="build">Running as a local prototype that I use for my own course registration.</li>
+</ul>
+<div class="demo">
+<small>Illustrative demo with made-up courses, not live data</small>
+<div id="courses"></div>
+<p id="msg" aria-live="polite">Watching 3 courses.</p>
+<button id="drop">Simulate a student dropping</button>
+</div>
+
+<h2>Education</h2>
+<h3>Duke Kunshan University, Undergraduate, Class of 2030</h3>
+<p>GPA 4.0 (Session 1). Intended major: Data Science.</p>
+<p>Earned all A grades in Session 1, with strong results in English-related courses (APC and two writing courses) and a full score in Math 105.</p>
+
+<h2>Professional experience</h2>
+<h3>AI Data Annotation &amp; Quality Review, Intern</h3>
+<ul>
+<li data-k="ai">Identified hallucination-prone content in AI-generated outputs, corrected annotations, and reviewed data quality.</li>
+<li data-k="ai">Audited other annotators’ work and analyzed labeling errors, achieving approximately 95% audit accuracy.</li>
+</ul>
+
+<h2>Leadership and events</h2>
+<h3>AI Club, Core Member</h3>
+<ul>
+<li data-k="talk">Coordinated with professors and planned interview workflows and materials for club activities.</li>
+<li data-k="ai">Supported the planning and execution of campus activities connected to the World Artificial Intelligence Conference (WAIC) and AI learning events.</li>
+</ul>
+<h3>Event Host, DKU East Asia Office</h3>
+<ul>
+<li data-k="talk">Hosted information sessions featuring USC Viterbi School of Engineering, Cornell University, and Columbia University, each with approximately 30–40 attendees.</li>
+<li data-k="talk">Independently prepared English hosting scripts, introduced guest speakers, managed event flow, and facilitated live Q&amp;A.</li>
+</ul>
+<h3>Community Leadership, Chinese Student Community</h3>
+<p data-k="talk">Managed day-to-day operations, coordinated members, and organized community activities.</p>
+
+<h2>Awards and more</h2>
+<ul>
+<li data-k="talk">FLTRP National English Proficiency Competition, First Prize, National Final (2025)</li>
+<li data-k="talk">ESDP English Speech &amp; Debate Competition, Second Prize, Shanghai Division (2025)</li>
+<li>ShanghaiTech University Summer Camp, Outstanding Participant</li>
+<li>Shanghai Student Art Troupe, Assistant Principal Cellist</li>
+</ul>
+
+<h2>Skills</h2>
+<p data-k="ai">ChatGPT, Codex, AI output quality review</p>
+<p data-k="build">Python (basic; able to read code), Git, Excel</p>
+<p data-k="talk">Chinese (native), English (IELTS 7.0), public speaking, stakeholder and cross-cultural communication</p>
+</div>
+</div>
+</main>
+<script>
+const $=s=>document.querySelectorAll(s);
+let on='';
+$('[data-f]').forEach(b=>b.onclick=()=>{
+ on=on===b.dataset.f?'':b.dataset.f;
+ $('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===on));
+ document.getElementById('body').classList.toggle('dim',!!on);
+ $('[data-k]').forEach(e=>e.classList.toggle('hit',e.dataset.k===on));
+});
+const names=['Course A','Course B','Course C'],seats=[0,0,0],box=document.getElementById('courses'),msg=document.getElementById('msg'),btn=document.getElementById('drop');
+function draw(){box.innerHTML=names.map((n,i)=>`<div class="row ${seats[i]?'open':''}"><span>${n}<br><small>${seats[i]?'Seat open':'Full'}</small></span><span class="seats">${seats[i]}</span></div>`).join('')}
+let k=0;
+btn.onclick=()=>{
+ if(k===3){seats.fill(0);k=0;msg.textContent='Watching 3 courses.';btn.textContent='Simulate a student dropping'}
+ else{seats[k]=1;msg.textContent='Alert: a seat just opened in '+names[k]+'.';k++;if(k===3)btn.textContent='Reset demo'}
+ draw()
+};
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,484 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Standby 候补站</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* 版式：像一块候补看板。顶部一条蓝色色带放“现在最要紧的一件事”，下面每门课是一条跑道：
+   容量和候补各画成一条粗进度条，空位是座位条末端的一段黄色。只用一个视觉世界，不做深色模式。 */
+:root{
+  color-scheme:light;
+  --blue:#0058A3;       /* 蓝：色带、候补 */
+  --blue-2:#00487F;     /* 蓝深一层 */
+  --paper:#F2F1EC;      /* 纸 */
+  --paper-2:#E7E5DE;
+  --ink:#131316;        /* 墨 */
+  --ink-2:#55555C;
+  --line:#CFCDC4;
+  --signal:#FFDB00;     /* 信号黄：有空位 */
+  --on-blue:#F2F1EC;
+  --on-blue-2:rgba(242,241,236,.68);
+
+  --f-display:"Archivo","Noto Sans SC","PingFang SC",Arial,sans-serif;
+  --f-body:"Archivo","Noto Sans SC","PingFang SC","Helvetica Neue",Arial,sans-serif;
+  --f-zh:"Noto Sans SC","PingFang SC","Archivo",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+
+  --s1:4px;--s2:8px;--s3:16px;--s4:24px;--s5:40px;--s6:64px;--s7:96px;
+  --w:1240px;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:1rem;line-height:1.55;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--blue)}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+.in{max-width:var(--w);margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media(min-width:760px){.in{padding-left:max(40px,env(safe-area-inset-left,0px));padding-right:max(40px,env(safe-area-inset-right,0px))}}
+.mono{font-family:var(--f-mono);font-size:.78rem;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.cap{font-family:var(--f-display);font-stretch:112%;font-weight:700;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase}
+
+/* 色带 */
+.band{background:var(--blue);color:var(--on-blue);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);padding-block:var(--s4)}
+.brand{display:flex;align-items:baseline;gap:.6em;text-decoration:none}
+.brand b{font-family:var(--f-display);font-stretch:125%;font-weight:900;font-size:1.25rem;letter-spacing:.02em}
+.brand span{font-family:var(--f-zh);font-weight:700;font-size:.85rem;color:var(--on-blue-2)}
+.nav{display:flex;gap:6px}
+.nav a{text-decoration:none;padding:7px 14px;border-radius:999px;border:1.5px solid transparent;font-family:var(--f-zh);font-weight:500;font-size:.88rem}
+.nav a:hover{border-color:var(--on-blue-2)}
+.nav a[aria-current="page"]{background:var(--on-blue);color:var(--blue)}
+
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s5);align-items:end;padding-block:var(--s5) var(--s5)}
+.hero .giant{font-family:var(--f-display);font-stretch:100%;font-weight:900;font-size:clamp(9rem,26vw,20rem);line-height:.78;color:var(--signal);letter-spacing:-.02em;margin:0}
+.hero .giant.zero{color:var(--on-blue-2)}
+.hero h1{font-family:var(--f-zh);font-weight:900;font-size:clamp(2rem,4.6vw,3.6rem);line-height:1.12;margin:0 0 var(--s3);letter-spacing:-.01em;text-wrap:balance}
+.hero h1 .code{font-family:var(--f-display);font-stretch:100%;font-weight:750;display:block;font-size:.62em;letter-spacing:.01em;color:var(--on-blue-2);margin-bottom:.25em}
+.hero p{margin:0 0 var(--s4);color:var(--on-blue-2);max-width:32em;font-size:1.05rem}
+.pill{display:inline-flex;align-items:center;gap:.5em;text-decoration:none;background:var(--signal);color:var(--ink);font-family:var(--f-zh);font-weight:700;padding:11px 20px;border-radius:999px;transition:transform .15s}
+.pill:hover{transform:translateX(3px)}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1.5px solid var(--on-blue-2)}
+.strip div{padding-block:var(--s3) var(--s4);display:grid;gap:2px}
+.strip div + div{padding-left:var(--s3);border-left:1px solid rgba(242,241,236,.25)}
+.strip b{font-family:var(--f-display);font-stretch:100%;font-weight:750;font-size:2.1rem;line-height:1}
+.strip span{color:var(--on-blue-2)}
+
+/* 看板 */
+.section-title{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3);padding-block:var(--s6) var(--s3);border-bottom:3px solid var(--ink)}
+.section-title h2{font-family:var(--f-zh);font-weight:900;font-size:clamp(1.5rem,3vw,2rem);margin:0;letter-spacing:-.01em}
+.lanes{list-style:none;margin:0;padding:0}
+.lane{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,2fr) 9.5rem;gap:var(--s5);align-items:center;padding-block:var(--s4);border-bottom:1.5px solid var(--line);text-decoration:none;position:relative}
+.lane::before{content:"";position:absolute;left:calc(-1 * var(--s3));top:var(--s4);bottom:var(--s4);width:4px;background:transparent}
+.lane.open::before{background:var(--signal)} .lane.moving::before{background:var(--blue)}
+.lane:hover .code{color:var(--blue)}
+.code{font-family:var(--f-display);font-stretch:100%;font-weight:750;font-size:clamp(1.7rem,3vw,2.4rem);line-height:1;letter-spacing:-.01em;transition:color .15s;white-space:nowrap}
+.code small{font-weight:500;color:var(--ink-2);font-size:.55em;margin-left:.2em}
+.descr{display:block;color:var(--ink-2);margin-top:6px;font-size:.92rem}
+.bars{display:grid;grid-template-columns:3.2em minmax(0,1fr) 7.5em;gap:10px 14px;align-items:center}
+.bars .k{color:var(--ink-2);font-family:var(--f-zh);font-size:.85rem}
+.bars .v{font-family:var(--f-mono);font-size:.8rem;color:var(--ink);text-align:right;white-space:nowrap}
+.bar-t{position:relative;height:14px;background:var(--paper-2);border-radius:999px;overflow:hidden;display:flex}
+.bar-t i{display:block;height:100%}
+.bar-t .fill{background:var(--ink)}
+.bar-t .free{background:var(--signal);box-shadow:inset 0 0 0 2px var(--ink);border-radius:0 999px 999px 0}
+.bar-t .q{background:var(--blue)}
+.bar-t .fill:first-child,.bar-t .q:first-child{border-radius:999px 0 0 999px}
+.bar-t .full{border-radius:999px}
+.badge{justify-self:end;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-family:var(--f-zh);font-weight:700;font-size:.85rem;white-space:nowrap;border:1.5px solid var(--line);color:var(--ink-2)}
+.badge.open{background:var(--signal);border-color:var(--signal);color:var(--ink)}
+.badge.moving{border-color:var(--blue);color:var(--blue)}
+@media (prefers-reduced-motion:no-preference){
+  .bar-t .free{animation:glow 1.8s ease-in-out infinite}
+  @keyframes glow{50%{background:var(--paper)}}
+  .giant{animation:drop .7s cubic-bezier(.2,.8,.2,1) both} @keyframes drop{from{transform:translateY(-12%);opacity:0}}
+}
+
+/* 详情 */
+.d-band{padding-block:var(--s4) var(--s5)}
+.back{display:inline-block;color:var(--on-blue-2);text-decoration:none;font-family:var(--f-zh);font-size:.9rem;margin-bottom:var(--s4)}
+.back:hover{color:var(--on-blue)}
+.d-title{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--s4);flex-wrap:wrap}
+.d-title .code{font-size:clamp(2.6rem,7vw,5.4rem);color:var(--on-blue)}
+.d-title .code small{color:var(--on-blue-2)}
+.d-title p{margin:var(--s2) 0 0;color:var(--on-blue-2)}
+.d-band .badge{border-color:var(--on-blue-2);color:var(--on-blue)}
+.d-band .badge.open{border-color:var(--signal);color:var(--ink)}
+.d-band .badge.moving{background:var(--on-blue);border-color:var(--on-blue);color:var(--blue)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:var(--s5) 0 0;border-top:1.5px solid var(--on-blue-2)}
+.facts div{padding-top:var(--s3)}
+.facts dt{color:var(--on-blue-2)}
+.facts dd{margin:4px 0 0;font-family:var(--f-display);font-stretch:100%;font-weight:750;font-size:2.3rem;line-height:1}
+.facts dd small{font-size:.5em;color:var(--on-blue-2);font-weight:600}
+.facts dd.text{font-family:var(--f-zh);font-weight:500;font-size:1rem;padding-top:.6em;line-height:1.4}
+.d-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:var(--s6);padding-block:var(--s5) var(--s7)}
+.d-grid h2{font-family:var(--f-zh);font-weight:900;font-size:1.35rem;margin:0}
+.sub{color:var(--ink-2);margin:4px 0 var(--s4);font-size:.92rem}
+.days{position:relative;display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:240px;border-bottom:2px solid var(--ink)}
+.day{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;cursor:default}
+.day .bar{background:var(--blue);border-radius:2px 2px 0 0;min-height:2px;transition:background .15s}
+.day:hover .bar,.day:focus-visible .bar{background:var(--blue-2)}
+.day .flag{position:absolute;left:50%;transform:translateX(-50%);top:0;background:var(--signal);color:var(--ink);font-family:var(--f-mono);font-size:.68rem;font-weight:600;padding:2px 5px;border-radius:2px;white-space:nowrap}
+.day .flag.taken{background:var(--ink);color:var(--paper)}
+.day .v{font-family:var(--f-mono);font-size:.68rem;text-align:center;color:var(--ink-2);margin-bottom:3px}
+.axis{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;margin-top:6px}
+.axis span{text-align:center;color:var(--ink-2)}
+.axis span.wk{color:var(--ink);font-weight:600}
+.readout{margin-top:var(--s4);padding:var(--s3);background:var(--paper-2);display:flex;justify-content:space-between;gap:var(--s3);flex-wrap:wrap;min-height:3.2em;align-items:center}
+.readout b{font-family:var(--f-zh);font-weight:700}
+.feed{list-style:none;margin:var(--s4) 0 0;padding:0;position:relative}
+.feed::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.feed li{position:relative;padding:0 0 var(--s4) var(--s5)}
+.feed li::before{content:"";position:absolute;left:0;top:5px;width:12px;height:12px;border-radius:50%;background:var(--paper);border:2px solid var(--ink-2)}
+.feed li.open::before{background:var(--signal);border-color:var(--ink)}
+.feed li.wait::before{background:var(--blue);border-color:var(--blue)}
+.feed b{display:block;font-family:var(--f-zh);font-weight:700}
+.feed span{color:var(--ink-2);font-size:.9rem}
+
+/* 提醒设置 */
+.settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s6);padding-block:var(--s5) var(--s7)}
+.group{display:grid;gap:0;align-content:start}
+.group h2{font-family:var(--f-zh);font-weight:900;font-size:1.35rem;margin:0 0 var(--s3);padding-bottom:var(--s2);border-bottom:3px solid var(--ink)}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s3);align-items:center;padding-block:var(--s3);border-bottom:1.5px solid var(--line)}
+.opt b{display:block;font-family:var(--f-zh);font-weight:700}
+.opt span{color:var(--ink-2);font-size:.9rem}
+.switch{position:relative;width:52px;height:30px;flex:none}
+.switch input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.switch i{position:absolute;inset:0;border-radius:999px;background:var(--line);transition:background .2s;pointer-events:none}
+.switch i::after{content:"";position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--paper);transition:transform .2s}
+.switch input:checked + i{background:var(--blue)}
+.switch input:checked + i::after{transform:translateX(22px)}
+.switch input:focus-visible + i{outline:2px solid var(--ink);outline-offset:3px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg span{display:block;padding:6px 12px;font-family:var(--f-mono);font-size:.78rem;color:var(--ink)}
+.seg input:checked + span{background:var(--ink);color:var(--paper)}
+.seg input:focus-visible + span{outline:2px solid var(--blue);outline-offset:-4px}
+.watch{list-style:none;margin:0;padding:0}
+.watch .code{font-size:1.25rem}
+.x{border:1.5px solid var(--line);background:none;border-radius:999px;padding:4px 12px;cursor:pointer;font-family:var(--f-zh);font-size:.82rem;color:var(--ink-2)}
+.x:hover{border-color:var(--ink);color:var(--ink)}
+.add{display:flex;gap:var(--s2);margin-top:var(--s3)}
+.add input{flex:1;min-width:0;border:1.5px solid var(--ink);background:var(--paper);padding:10px 14px;border-radius:999px;font-family:var(--f-mono);font-size:.85rem}
+.add button{border:0;background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:999px;font-family:var(--f-zh);font-weight:700;cursor:pointer}
+.hint{min-height:1.5em;margin-top:var(--s2);color:var(--ink-2);font-size:.88rem}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:999px;font-family:var(--f-zh);font-size:.9rem;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+
+/* 课程的各个部分 */
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--s3) var(--s4)}
+.part{display:grid;gap:8px;align-content:start}
+.part-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.part-h .mono{color:var(--ink-2)}
+.tag{font-family:var(--f-zh);font-size:.72rem;font-weight:700;padding:1px 8px;border-radius:999px;border:1.5px solid var(--ink-2);color:var(--ink-2)}
+.tag.ok{background:var(--signal);border-color:var(--signal);color:var(--ink)}
+.part.have .part-h .cap{color:var(--ink-2)}
+.have-note{margin:0;color:var(--ink-2);font-size:.88rem;padding:6px 0;border-top:1.5px dashed var(--line)}
+.bars{grid-template-columns:2.6em minmax(0,1fr) 6.6em}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--s4)}
+.tab{border:1.5px solid var(--on-blue-2);background:none;color:var(--on-blue);border-radius:999px;padding:7px 14px;font-family:var(--f-zh);font-size:.88rem;cursor:pointer}
+.tab .mono{color:inherit;opacity:.75;font-size:.75rem}
+.tab[aria-selected="true"]{background:var(--on-blue);color:var(--blue);border-color:var(--on-blue)}
+.tab:hover{border-color:var(--on-blue)}
+.watch > li{display:grid;gap:8px;padding-block:14px;border-bottom:1.5px solid var(--line)}
+.w-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--s3)}
+.w-parts{list-style:none;margin:0;padding:0 0 0 var(--s3);border-left:2px solid var(--line);display:grid;gap:6px}
+.w-parts li{display:flex;justify-content:space-between;align-items:center;gap:var(--s3)}
+.w-parts b{font-family:var(--f-zh);font-weight:500}
+.have-l{display:inline-flex;align-items:center;gap:8px;color:var(--ink-2);font-family:var(--f-zh);font-size:.85rem;cursor:pointer}
+.switch.sm{width:40px;height:24px}
+.switch.sm i::after{width:16px;height:16px;left:4px;top:4px}
+.switch.sm input:checked + i::after{transform:translateX(16px)}
+
+.foot{padding-block:var(--s4) var(--s5);border-top:1.5px solid var(--line);display:flex;justify-content:space-between;gap:var(--s3);flex-wrap:wrap;color:var(--ink-2)}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:var(--s3);padding-block:var(--s3) var(--s4)}
+  .hero .giant{font-size:clamp(8rem,44vw,14rem)}
+  .strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .strip div:nth-child(3){padding-left:0;border-left:0}
+  .strip div:nth-child(n+3){border-top:1px solid rgba(242,241,236,.25)}
+  .lane{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name badge" "track track";gap:var(--s3)}
+  .lane .name{grid-area:name} .lane .badge{grid-area:badge;align-self:start} .lane .track{grid-area:track}
+  .lane::before{left:-10px}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .facts div:nth-child(n+3){margin-top:var(--s3)}
+  .d-grid,.settings{grid-template-columns:minmax(0,1fr);gap:var(--s5)}
+  .days{height:200px;gap:2px} .axis{gap:2px}
+  .day .v{font-size:.6rem}
+  .axis span:not(.wk){visibility:hidden}
+}
+@media (max-width:480px){.brand span{display:none} .nav a{padding:6px 10px}}
+</style>
+
+<div class="band"><div class="in">
+  <header class="top">
+    <a class="brand" href="#board"><b>STANDBY</b><span>候补站</span></a>
+    <nav class="nav" aria-label="主导航"><a href="#board" data-nav="board">看板</a><a href="#alerts" data-nav="alerts">提醒设置</a></nav>
+  </header>
+  <div id="band-slot"></div>
+</div></div>
+<div class="in"><main id="app"></main>
+  <footer class="foot"><span class="cap">示例数据 · 非真实选课信息</span><span class="mono" id="updated"></span></footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ---------- 示例数据 ----------
+   一门课由几个部分组成（Lecture / Recitation / Lab），每个部分有自己的 class_nbr。
+   字段与后端 status.json 一致；history = [时间, enrl_tot, wait_tot]；have = 这一部分已经选上，不参与提醒。 */
+const NOW = "11-29 22:50";
+const H = (rows) => rows;
+let COURSES = [
+  { subject:"MATH", catalog_nbr:"202", descr:"Multivariable Calculus", parts:[
+    { class_nbr:"1022", class_section:"001", component:"Lecture", meeting:"周二 / 周四 10:00–11:15", enrl_cap:60, wait_cap:15,
+      history:[["11-16 08:00",60,4],["11-17 10:20",60,5],["11-19 13:05",60,3],["11-21 09:10",60,4],["11-22 09:40",60,2],["11-25 11:20",60,1],["11-27 11:55",60,0],["11-29 22:35",59,0]] },
+    { class_nbr:"1023", class_section:"01R", component:"Recitation", meeting:"周五 09:00–09:50", enrl_cap:30, wait_cap:8,
+      history:[["11-16 08:00",30,2],["11-20 11:40",30,1],["11-26 10:05",30,0],["11-29 22:20",29,0]] } ] },
+  { subject:"CHEM", catalog_nbr:"110", descr:"Integrated Science: Chemistry", parts:[
+    { class_nbr:"2301", class_section:"001", component:"Lecture", meeting:"周一 / 周三 10:00–11:15", enrl_cap:60, wait_cap:12,
+      history:[["11-16 08:00",60,7],["11-19 09:20",60,6],["11-23 12:10",60,5],["11-29 20:40",59,0]] },
+    { class_nbr:"2417", class_section:"003", component:"Lab", meeting:"周三 14:00–16:50", enrl_cap:24, wait_cap:10,
+      history:[["11-16 08:00",24,9],["11-18 12:40",24,10],["11-20 10:15",24,8],["11-22 15:30",23,8],["11-22 16:05",24,8],["11-24 10:30",24,7],["11-26 09:50",24,6],["11-29 21:10",24,5]] } ] },
+  { subject:"MATH", catalog_nbr:"206", descr:"Linear Algebra", parts:[
+    { class_nbr:"2395", class_section:"001", component:"Lecture", meeting:"周二 / 周四 14:45–16:00", enrl_cap:40, wait_cap:10,
+      history:[["11-16 08:00",40,2],["11-21 18:45",40,3]] },
+    { class_nbr:"2396", class_section:"01R", component:"Recitation", meeting:"周四 16:15–17:05", enrl_cap:20, wait_cap:6, have:true,
+      history:[["11-16 08:00",20,1]] } ] },
+  { subject:"PSYCH", catalog_nbr:"101", descr:"Introduction to Psychology", parts:[
+    { class_nbr:"2208", class_section:"001", component:"Lecture", meeting:"周一 / 周三 13:15–14:30", enrl_cap:60, wait_cap:12,
+      history:[["11-16 08:00",60,11],["11-17 09:30",60,12]] } ] },
+];
+/* 演示用课号表：在“提醒设置”里输入课号时从这里查（真实版本由后端去 Class Search 查） */
+const CATALOG = {
+  "3010": { subject:"ECON", catalog_nbr:"101", descr:"Principles of Economics", component:"Lecture", class_section:"001", meeting:"周二 / 周四 08:30–09:45", enrl_cap:80, wait_cap:20, history:[[NOW,80,6]] },
+  "3011": { subject:"ECON", catalog_nbr:"101", descr:"Principles of Economics", component:"Recitation", class_section:"01R", meeting:"周三 19:00–19:50", enrl_cap:25, wait_cap:5, history:[[NOW,24,0]] },
+  "3120": { subject:"STATS", catalog_nbr:"201", descr:"Statistical Inference", component:"Lecture", class_section:"001", meeting:"周一 / 周三 15:00–16:15", enrl_cap:45, wait_cap:10, history:[[NOW,45,3]] },
+};
+
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cid = c => `${c.subject}-${c.catalog_nbr}`.toLowerCase();
+const toDate = t => new Date(`2026-${t.replace(" ","T")}:00`);
+const p2 = n => String(n).padStart(2,"0");
+const hm = d => `${p2(d.getHours())}:${p2(d.getMinutes())}`;
+const md = d => `${d.getMonth()+1}/${d.getDate()}`;
+const T1 = toDate(NOW);
+
+function prep(s){
+  s.snaps = s.history.map(([t,e,w]) => ({ d:toDate(t), enrl:e, wait:w, seats:s.enrl_cap - e }));
+  const last = s.snaps.at(-1); s.enrl_tot = last.enrl; s.wait_tot = last.wait; s.seats = last.seats;
+  s.events = [];
+  for (let i = 1; i < s.snaps.length; i++){
+    const a = s.snaps[i-1], b = s.snaps[i];
+    if (b.seats > a.seats) s.events.push({ d:b.d, kind:"open", text:"出现空位", detail:`空位 ${a.seats} → ${b.seats}`, n:b.seats - a.seats });
+    if (b.seats < a.seats) s.events.push({ d:b.d, kind:"taken", text:"空位被选走", detail:`${Math.round((b.d-a.d)/60000)} 分钟后被选走` });
+    if (b.wait < a.wait) s.events.push({ d:b.d, kind:"wait", text:"候补减少", detail:`候补 ${a.wait} → ${b.wait}` });
+    if (b.wait > a.wait) s.events.push({ d:b.d, kind:"up", text:"候补增加", detail:`候补 ${a.wait} → ${b.wait}` });
+  }
+}
+COURSES.forEach(c => c.parts.forEach(prep));
+
+/* 一个部分“能选上” = 有空位且候补为空 */
+const partOpen = p => p.seats > 0 && p.wait_tot === 0;
+/* 整门课的状态：需要的每个部分都能选上，才算能选上 */
+function status(c){
+  const need = c.parts.filter(p => !p.have);
+  if (!need.length) return { cls:"", text:"已全部选上", rank:4 };
+  const open = need.filter(partOpen), missing = need.filter(p => !partOpen(p));
+  if (!missing.length) return { cls:"open", text: need.length > 1 ? "全部有位 · 可以选" : `有空位 ${need[0].seats}`, rank:0 };
+  if (open.length) return { cls:"moving", text:`差 ${missing.map(p => p.component).join("、")}`, rank:1 };
+  const recent = need.some(p => p.events.some(e => T1 - e.d < 864e5 && (e.kind === "open" || e.kind === "wait")));
+  if (recent) return { cls:"moving", text:"候补在减少", rank:1 };
+  const allFull = need.every(p => p.wait_tot >= p.wait_cap);
+  return { cls:"", text: allFull ? "满员 · 候补满" : "满员", rank: allFull ? 3 : 2 };
+}
+
+/* 两条粗进度条：座位（黑 = 已选，黄 = 空位）和候补（蓝 = 排队人数） */
+function bars(s){
+  const used = s.enrl_tot / s.enrl_cap * 100;
+  const free = s.seats > 0 ? Math.max(s.seats / s.enrl_cap * 100, 8) : 0;
+  const fillW = Math.min(used, 100 - free);
+  const q = s.wait_tot / s.wait_cap * 100;
+  return `<div class="bars">
+    <span class="k">座位</span>
+    <div class="bar-t" role="img" aria-label="已选 ${s.enrl_tot}，容量 ${s.enrl_cap}"><i class="fill${free ? "" : " full"}" style="width:${fillW}%"></i>${free ? `<i class="free" style="width:${free}%"></i>` : ""}</div>
+    <span class="v">${s.enrl_tot}/${s.enrl_cap}${s.seats > 0 ? ` · 空 ${s.seats}` : ""}</span>
+    <span class="k">候补</span>
+    <div class="bar-t" role="img" aria-label="候补 ${s.wait_tot}，上限 ${s.wait_cap}">${q ? `<i class="q${q >= 100 ? " full" : ""}" style="width:${q}%"></i>` : ""}</div>
+    <span class="v">${s.wait_tot}/${s.wait_cap}</span>
+  </div>`;
+}
+function partBlock(p){
+  const head = `<div class="part-h"><span class="cap">${p.component}</span><span class="mono">#${p.class_nbr}</span>${p.have ? `<span class="tag">已有</span>` : partOpen(p) ? `<span class="tag ok">有位</span>` : ""}</div>`;
+  return `<div class="part${p.have ? " have" : ""}">${head}${p.have ? `<p class="have-note">已经选上，不参与提醒</p>` : bars(p)}</div>`;
+}
+
+/* ---------- 看板 ---------- */
+function renderBoard(){
+  const sorted = [...COURSES].sort((a,b) => status(a).rank - status(b).rank);
+  const f = sorted[0], fst = status(f);
+  const openCount = COURSES.filter(c => status(c).cls === "open").length;
+  const partial = COURSES.filter(c => status(c).rank === 1).length;
+  const full = COURSES.filter(c => status(c).rank >= 2 && status(c).rank < 4).length;
+  const fNeed = f.parts.filter(p => !p.have);
+  const latest = new Date(Math.max(...fNeed.map(p => p.snaps.at(-1).d)));
+  const band = fst.rank === 0 ? `
+    <div class="hero">
+      <p class="giant" aria-label="${openCount} 门课可以选">${openCount}</p>
+      <div>
+        <h1><span class="code">${f.subject} ${f.catalog_nbr}</span>${fNeed.map(p => p.component).join(" 和 ")}都有空位了。</h1>
+        <p>${hm(latest)} 最后一个部分空出位置，候补队列都是空的。现在去选课系统，${fNeed.map(p => `#${p.class_nbr}`).join(" + ")} 一起选就能选上。</p>
+        <a class="pill" href="#${cid(f)}">看这门课 →</a>
+      </div>
+    </div>` : `
+    <div class="hero"><p class="giant zero">0</p><div><h1>暂时没有能选上的课。</h1><p>需要的部分还没全部空出来，有变化会第一时间提醒你。</p></div></div>`;
+  $("#band-slot").innerHTML = band + `
+    <div class="strip">
+      <div><b>${openCount}</b><span class="cap">可以选上</span></div>
+      <div><b>${partial}</b><span class="cap">差一部分或在动</span></div>
+      <div><b>${full}</b><span class="cap">仍然满员</span></div>
+      <div><b>5<small style="font-size:.5em"> 分钟</small></b><span class="cap">检查一次</span></div>
+    </div>`;
+  const lanes = sorted.map(c => { const st = status(c);
+    return `<li><a class="lane ${st.cls}" href="#${cid(c)}">
+      <div class="name"><div class="code">${c.subject} ${c.catalog_nbr}</div><span class="descr">${esc(c.descr)}</span></div>
+      <div class="track parts">${c.parts.map(partBlock).join("")}</div>
+      <span class="badge ${st.cls}">${st.text}</span></a></li>`; }).join("");
+  return `<section>
+    <div class="section-title"><h2>看板</h2><span class="mono" style="color:var(--ink-2)">需要的部分都有空位，才算能选上</span></div>
+    <ul class="lanes">${lanes}</ul>
+  </section>`;
+}
+
+/* ---------- 详情：按部分切换；14 天候补柱 + 空位旗标 ---------- */
+let DETAIL = { id:null, part:0 };
+function renderDetail(c){
+  if (DETAIL.id !== cid(c)) DETAIL = { id:cid(c), part: Math.max(0, c.parts.findIndex(p => !p.have)) };
+  const s = c.parts[DETAIL.part], st = status(c);
+  const tabs = c.parts.length > 1 ? `<div class="tabs" role="tablist" aria-label="选择部分">${c.parts.map((p,i) =>
+    `<button type="button" role="tab" class="tab" data-part="${i}" aria-selected="${i === DETAIL.part}">${p.component} <span class="mono">#${p.class_nbr}</span>${p.have ? " · 已有" : partOpen(p) ? " · 有位" : ""}</button>`).join("")}</div>` : "";
+  $("#band-slot").innerHTML = `<div class="d-band">
+    <a class="back" href="#board">← 返回看板</a>
+    <div class="d-title"><div><div class="code">${c.subject} ${c.catalog_nbr}</div><p>${esc(c.descr)} · ${c.parts.map(p => `${p.component} #${p.class_nbr}`).join(" + ")}</p></div><span class="badge ${st.cls}">${st.text}</span></div>
+    ${tabs}
+    <dl class="facts">
+      <div><dt class="cap">${s.component} 空位</dt><dd style="color:${s.seats>0?"var(--signal)":"inherit"}">${s.seats}</dd></div>
+      <div><dt class="cap">已选</dt><dd>${s.enrl_tot}<small> / ${s.enrl_cap}</small></dd></div>
+      <div><dt class="cap">候补</dt><dd>${s.wait_tot}<small> / ${s.wait_cap}</small></dd></div>
+      <div><dt class="cap">上课</dt><dd class="text">${s.meeting}</dd></div>
+    </dl></div>`;
+
+  const days = [];
+  for (let k = 0; k < 14; k++){
+    const start = new Date(2026, 10, 16 + k), end = new Date(2026, 10, 17 + k);
+    const snap = [...s.snaps].reverse().find(p => p.d < end) || s.snaps[0];
+    const evs = s.events.filter(e => e.d >= start && e.d < end);
+    days.push({ start, wait:snap.wait, evs });
+  }
+  const BH = 200;
+  const cols = days.map((d,i) => {
+    const h = Math.max(2, d.wait / s.wait_cap * (BH - 40));
+    const open = d.evs.find(e => e.kind === "open"), taken = d.evs.find(e => e.kind === "taken");
+    const edge = i >= 11 ? ` style="left:auto;right:0;transform:none"` : i <= 1 ? ` style="left:0;transform:none"` : "";
+    const flag = open ? `<span class="flag"${edge}>+${open.n} ${hm(open.d)}</span>` : taken ? `<span class="flag taken"${edge}>−1</span>` : "";
+    return `<div class="day" tabindex="0" data-i="${i}">${flag}<span class="v">${d.wait}</span><span class="bar" style="height:${h}px"></span></div>`; }).join("");
+  const axis = days.map((d,i) => `<span class="mono ${i % 3 === 0 ? "wk" : ""}">${md(d.start)}</span>`).join("");
+  const all = c.parts.flatMap(p => p.events.map(e => ({ ...e, comp:p.component }))).sort((a,b) => b.d - a.d);
+  const first = c.parts[0].snaps[0];
+  const feed = all.map(e => `<li class="${e.kind}"><span class="mono">${md(e.d)} ${hm(e.d)}</span><b>${c.parts.length > 1 ? `${e.comp} · ` : ""}${e.text}</b><span>${e.detail}</span></li>`).join("")
+    + `<li><span class="mono">${md(first.d)} ${hm(first.d)}</span><b>开始关注</b><span>${c.parts.map(p => `${p.component} ${p.snaps[0].enrl}/${p.enrl_cap}`).join(" · ")}</span></li>`;
+  DETAIL_DAYS = days;
+  return `<section class="d-grid">
+    <div><h2>${s.component} 每天的候补人数</h2><p class="sub">${s.have ? "这一部分你已经选上了，只做记录，不会提醒。" : "蓝柱是当天结束时的候补人数，黄色旗标是出现空位的时刻。点或移到某一天查看详情。"}</p>
+      <div class="days" id="days">${cols}</div><div class="axis">${axis}</div>
+      <div class="readout" id="readout"><b>选一天看看</b><span class="mono">—</span></div></div>
+    <div><h2>动态</h2><ol class="feed">${feed}</ol></div>
+  </section>`;
+}
+let DETAIL_DAYS = [];
+function bindDetail(c){
+  const out = $("#readout");
+  const show = el => { const d = DETAIL_DAYS[+el.dataset.i];
+    out.innerHTML = `<b>${md(d.start)} · 候补 ${d.wait} 人</b><span class="mono">${d.evs.length ? d.evs.map(e => `${hm(e.d)} ${e.text}`).join(" · ") : "这一天没有变化"}</span>`; };
+  ["pointerover","focusin","click"].forEach(t => $("#days").addEventListener(t, e => { const el = e.target.closest(".day"); if (el) show(el); }));
+  document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => {
+    DETAIL.part = +b.dataset.part; $("#app").innerHTML = renderDetail(c); bindDetail(c);
+    const t = $(`.tab[data-part="${DETAIL.part}"]`); if (t) t.focus(); }));
+}
+
+/* ---------- 提醒设置（演示：只保存在本页） ---------- */
+function watchItem(c){
+  return `<li data-c="${cid(c)}"><div class="w-head"><div><div class="code">${c.subject} ${c.catalog_nbr}</div><span class="descr">${esc(c.descr)}</span></div><button class="x" type="button" data-rm="${cid(c)}">移除</button></div>
+    <ul class="w-parts">${c.parts.map((p,i) => `<li><span><b>${p.component}</b> <span class="mono">#${p.class_nbr}</span></span>
+      <label class="have-l"><span>已有</span><span class="switch sm"><input type="checkbox" data-have="${cid(c)}:${i}" ${p.have ? "checked" : ""} aria-label="${c.subject} ${c.catalog_nbr} ${p.component} 已经选上"><i></i></span></label></li>`).join("")}</ul></li>`;
+}
+function renderAlerts(){
+  $("#band-slot").innerHTML = `<div class="hero" style="grid-template-columns:minmax(0,1fr)"><div>
+    <h1>什么时候叫你，<br>由你决定。</h1><p>强提醒只在一门课需要的部分全都有空位时才响；弱提醒告诉你队伍在往前走。已经选上的部分标成“已有”，就不会再等它。</p></div></div>`;
+  return `<section class="settings">
+    <form class="group" id="prefs" onsubmit="return false">
+      <h2>提醒</h2>
+      <div class="opt"><div><b>强提醒</b><span>需要的每个部分都有空位，而且候补为空</span></div><label class="switch"><input type="checkbox" id="p-strong" checked aria-label="强提醒"><i></i></label></div>
+      <div class="opt"><div><b>差一部分时也提醒</b><span>比如 Lecture 有位了，Lab 还满着</span></div><label class="switch"><input type="checkbox" id="p-partial" checked aria-label="差一部分时也提醒"><i></i></label></div>
+      <div class="opt"><div><b>弱提醒</b><span>空位变多，或候补人数变少</span></div><label class="switch"><input type="checkbox" id="p-weak" aria-label="弱提醒"><i></i></label></div>
+      <div class="opt"><div><b>检查频率</b><span>每隔多久查一次</span></div>
+        <div class="seg" role="radiogroup" aria-label="检查频率">${[2,5,10,15].map(m => `<label><input type="radio" name="freq" id="p-freq-${m}" value="${m}" ${m===5?"checked":""}><span>${m}m</span></label>`).join("")}</div></div>
+      <div class="opt"><div><b>夜间放慢</b><span>23:00–07:00 改为每 30 分钟一次</span></div><label class="switch"><input type="checkbox" id="p-night" checked aria-label="夜间放慢"><i></i></label></div>
+    </form>
+    <div class="group">
+      <h2>关注的课</h2>
+      <ul class="watch" id="watch">${COURSES.map(watchItem).join("")}</ul>
+      <form class="add" id="add"><input id="add-input" inputmode="numeric" placeholder="输入课号，如 3010 3011" aria-label="按课号添加" autocomplete="off"><button type="submit">添加</button></form>
+      <div class="hint" id="hint">Lecture 和 Recitation / Lab 的课号一起输入，用空格隔开。演示里可以试试 3010 3011 或 3120。</div>
+    </div>
+  </section>`;
+}
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 1600); }
+function bindAlerts(){
+  $("#prefs").addEventListener("change", () => toast("已保存"));
+  $("#watch").addEventListener("click", e => { const b = e.target.closest("[data-rm]"); if (!b) return;
+    COURSES = COURSES.filter(c => cid(c) !== b.dataset.rm); b.closest("li[data-c]").remove(); toast("已移除"); });
+  $("#watch").addEventListener("change", e => { const t = e.target.closest("[data-have]"); if (!t) return;
+    const [id, i] = t.dataset.have.split(":"); const c = COURSES.find(x => cid(x) === id); c.parts[+i].have = t.checked;
+    toast(t.checked ? `${c.parts[+i].component} 标为已有` : `${c.parts[+i].component} 重新开始关注`); });
+  $("#add").addEventListener("submit", e => { e.preventDefault();
+    const nums = $("#add-input").value.split(/[\s,，]+/).filter(Boolean);
+    const hint = $("#hint");
+    if (!nums.length){ hint.textContent = "请输入至少一个课号。"; return; }
+    const bad = nums.filter(n => !/^\d{4}$/.test(n)); if (bad.length){ hint.textContent = `课号是 4 位数字，“${bad[0]}”不对。`; return; }
+    const known = COURSES.flatMap(c => c.parts.map(p => p.class_nbr));
+    const dup = nums.filter(n => known.includes(n)); if (dup.length){ hint.textContent = `#${dup[0]} 已经在关注列表里了。`; return; }
+    const miss = nums.filter(n => !CATALOG[n]); if (miss.length){ hint.textContent = `没找到课号 #${miss[0]}。演示里可以试试 3010 3011 或 3120。`; return; }
+    const added = [];
+    nums.forEach(n => { const r = CATALOG[n];
+      let c = COURSES.find(x => x.subject === r.subject && x.catalog_nbr === r.catalog_nbr);
+      if (!c){ c = { subject:r.subject, catalog_nbr:r.catalog_nbr, descr:r.descr, parts:[] }; COURSES.push(c); }
+      const p = { class_nbr:n, class_section:r.class_section, component:r.component, meeting:r.meeting, enrl_cap:r.enrl_cap, wait_cap:r.wait_cap, history:r.history.map(x => [...x]) };
+      prep(p); c.parts.push(p); added.push(c); });
+    $("#watch").innerHTML = COURSES.map(watchItem).join("");
+    const names = [...new Set(added.map(c => `${c.subject} ${c.catalog_nbr}`))].join("、");
+    $("#add-input").value = ""; hint.textContent = `已添加 ${names}（${nums.map(n => `#${n} ${CATALOG[n].component}`).join(" + ")}）。已经选上的部分可以打开“已有”。`; toast("已添加"); });
+}
+
+/* ---------- 路由 ---------- */
+function route(){
+  const h = location.hash.slice(1) || "board";
+  const c = COURSES.find(x => cid(x) === h);
+  const app = $("#app");
+  if (c){ app.innerHTML = renderDetail(c); bindDetail(c); }
+  else if (h === "alerts"){ app.innerHTML = renderAlerts(); bindAlerts(); }
+  else app.innerHTML = renderBoard();
+  const cur = h === "alerts" ? "alerts" : "board";
+  document.querySelectorAll("[data-nav]").forEach(a => a.dataset.nav === cur ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
+  document.title = c ? `${c.subject} ${c.catalog_nbr} · Standby` : "Standby 候补站";
+  window.scrollTo(0,0);
+}
+$("#updated").textContent = `上次检查 11/29 22:50`;
+window.addEventListener("hashchange", route);
+route();
+</script>
+
+</body></html>
